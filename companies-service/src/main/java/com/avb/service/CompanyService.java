@@ -1,15 +1,13 @@
 package com.avb.service;
 
-import com.avb.model.Company;
+import com.avb.model.CompanyDTO;
 import com.avb.model.AVBException;
 import com.avb.model.CompanyWithUsersId;
-import com.avb.model.User;
+import com.avb.model.UserDTO;
 import com.avb.repository.AvbRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -29,7 +27,7 @@ public class CompanyService {
     /**
      * Возвращает контроллеру список всех организаций
      */
-    public List<Company> findAllCompanies() {
+    public List<CompanyDTO> findAllCompanies() {
         return repository.findAllCompanies();
     }
 
@@ -38,7 +36,7 @@ public class CompanyService {
      *
      * @return Company
      */
-    public Company findCompanyById(Integer id) {
+    public CompanyDTO findCompanyById(Integer id) {
         return repository.findCompanyById(id).orElse(null);
     }
 
@@ -67,8 +65,8 @@ public class CompanyService {
      */
     //TODO
     //Необходимо проверить изменения в companyId в таблице users
-    public Company deleteCompany(Integer id) {
-        Optional<Company> companyOptional = repository.findCompanyById(id);
+    public CompanyDTO deleteCompany(Integer id) {
+        Optional<CompanyDTO> companyOptional = repository.findCompanyById(id);
         if (companyOptional.isEmpty()) {
             throw new AVBException("404", "There is no company with id = " + id + "  in the database!");
         }
@@ -87,7 +85,7 @@ public class CompanyService {
             throw new AVBException("403", "To perform this operation, you must specify the company ID!");
         }
 
-        Company companyRepo = findCompanyById(company.getId());
+        CompanyDTO companyRepo = findCompanyById(company.getId());
         if (companyRepo == null) {
             throw new AVBException("404", "There is no company with id = " +
                     company.getId() +
@@ -109,7 +107,7 @@ public class CompanyService {
         List<Integer> userListId = Arrays.asList(company.getUsersId());
 
         for (Integer id: userListId){
-            User user = repository.findUserById(id);
+            UserDTO user = repository.findUserById(id);
             //TODO
             //Нужно проверить как работает ситуация когда пользователь не закреплен ни за одной организацией
             if (!Objects.equals(user.getCompanyId(), company.getId())){
@@ -129,8 +127,8 @@ public class CompanyService {
         Integer idCompanyFrom = idTransfer.get("idCompanyFrom");
         Integer idCompanyTo = idTransfer.get("idCompanyTo");
         Integer idUser = idTransfer.get("idUser");
-        Company companyFrom = null;
-        Company companyTo = null;
+        CompanyDTO companyFrom = null;
+        CompanyDTO companyTo = null;
 
         if (idCompanyFrom != 0) {
             companyFrom = findById(idCompanyFrom);
@@ -168,7 +166,7 @@ public class CompanyService {
     /**
      * Добавляет работника в выбранную организацию
      */
-    public void addUser(User user) {
+    public void addUser(UserDTO user) {
         logger.info("addUser: {}", user);
         if (user.getCompanyId() == null) {
             return;
@@ -178,7 +176,7 @@ public class CompanyService {
             return;
         }
 
-        Company company = findById(user.getCompanyId());
+        CompanyDTO company = findById(user.getCompanyId());
         if (company == null) {
             throw new AVBException("404", "There is no company with id = " +
                     user.getCompanyId() +

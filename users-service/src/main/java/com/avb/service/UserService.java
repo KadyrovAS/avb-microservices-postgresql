@@ -1,8 +1,8 @@
 package com.avb.service;
 
 import com.avb.model.AVBException;
-import com.avb.model.Company;
-import com.avb.model.User;
+import com.avb.model.CompanyDTO;
+import com.avb.model.UserDTO;
 import com.avb.repository.UserRepo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,8 +28,8 @@ public class UserService {
      *
      * @return
      */
-    public List<User> findAllUsers() {
-        List<User> users = repository.findAll();
+    public List<UserDTO> findAllUsers() {
+        List<UserDTO> users = repository.findAll();
         if (users.isEmpty()) {
             throw new AVBException("404", "There are no users in the database!");
         }
@@ -44,7 +44,7 @@ public class UserService {
      * @param id
      * @return
      */
-    public User findById(Integer id) {
+    public UserDTO findById(Integer id) {
         return repository.findById(id).orElse(null);
     }
 
@@ -53,10 +53,10 @@ public class UserService {
      *
      * @param user
      */
-    public void addUser(User user) {
+    public void addUser(UserDTO user) {
         logger.info("addUser: {}", user);
         if (user.getId() != null) {
-            User userInDataBase = findById(user.getId());
+            UserDTO userInDataBase = findById(user.getId());
             if (userInDataBase != null) {
                 throw new AVBException("403",
                         "The operation was rejected! The user with id = " +
@@ -72,7 +72,7 @@ public class UserService {
         if (user.getCompanyId() != 0) {
             restTemplate.getForObject(
                     URL_Company + "/" + user.getCompanyId(),
-                    Company.class
+                    CompanyDTO.class
             );
         }
             user = repository.save(user);
@@ -80,7 +80,7 @@ public class UserService {
             restTemplate.postForObject(
                     URL_Company + "/addUser",
                     user,
-                    User.class
+                    UserDTO.class
             );
     }
 
@@ -90,8 +90,8 @@ public class UserService {
      * @param id
      * @return
      */
-    public User deleteUser(Integer id) {
-        Optional<User> userOptional = repository.findById(id);
+    public UserDTO deleteUser(Integer id) {
+        Optional<UserDTO> userOptional = repository.findById(id);
         if (userOptional.isEmpty()) {
             throw new AVBException("404", "There is no user with id = " + id + "  in the database!");
         }
@@ -116,10 +116,10 @@ public class UserService {
      * @param company
      * @return
      */
-    public List<User> deleteUsersWithCompany(Company company) {
-        List<User> listUsers = new LinkedList<>();
+    public List<UserDTO> deleteUsersWithCompany(CompanyDTO company) {
+        List<UserDTO> listUsers = new LinkedList<>();
         for (Integer userId : company.getUsersId()) {
-            User user = findById(userId);
+            UserDTO user = findById(userId);
             user.setCompanyId(0);
             repository.save(user);
             listUsers.add(user);
@@ -132,11 +132,11 @@ public class UserService {
      *
      * @param user
      */
-    public void edit(User user) {
+    public void edit(UserDTO user) {
         if (user.getId() == null) {
             throw new AVBException("404", "There is no user with id = null in the database!");
         }
-        User userRepo = findById(user.getId());
+        UserDTO userRepo = findById(user.getId());
         if (userRepo == null) {
             throw new AVBException("404", "There is no user with id = " + user.getId() + " in the database!");
         }
@@ -160,11 +160,11 @@ public class UserService {
      *
      * @param company
      */
-    public void checkUsers(Company company) {
+    public void checkUsers(CompanyDTO company) {
         Integer[] usersId = company.getUsersId();
         Integer companyId = company.getId();
         for (Integer id : usersId) {
-            User user = findById(id);
+            UserDTO user = findById(id);
             if (user == null) {
                 throw new AVBException("404", "There is no user with id = " + id + " in the database!");
             } else if (!Objects.equals(user.getCompanyId(), companyId)) {

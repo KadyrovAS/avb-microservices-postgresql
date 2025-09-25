@@ -1,6 +1,6 @@
 package com.avb.controller;
 
-import com.avb.model.User;
+import com.avb.model.UserDTO;
 import com.avb.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,9 +30,10 @@ public class UserController {
      * @return
      */
     @PostMapping
-    public ResponseEntity<User> addUser(@RequestBody User user) {
-        User userCreated = service.addUser(user);
-        return ResponseEntity.ok(userCreated);
+    public UserDTO addUser(@RequestBody UserDTO user) {
+        logger.info("addUser was called: " + user);
+        UserDTO userCreated = service.addUser(user);
+        return userCreated;
     }
 
     /**
@@ -41,9 +42,10 @@ public class UserController {
      * @return
      */
     @GetMapping
-    public ResponseEntity<List<User>> getAllUsers() {
-        User[] users = service.getAllUsers();
-        return ResponseEntity.ok(Arrays.asList(users));
+    public List<UserDTO> getAllUsers() {
+        logger.info("getAllUsers was called");
+        List<UserDTO> users = service.getAllUsers();
+        return users;
     }
 
     /**
@@ -53,8 +55,8 @@ public class UserController {
      * @return User
      */
     @GetMapping("{id}")
-    public ResponseEntity<User> getUserById(@PathVariable Integer id) {
-        User user = service.getUserById(id);
+    public ResponseEntity<UserDTO> getUserById(@PathVariable Integer id) {
+        UserDTO user = service.getUserById(id);
         return ResponseEntity.ok(user);
     }
 
@@ -65,8 +67,8 @@ public class UserController {
      * @return User
      */
     @DeleteMapping("{id}")
-    public ResponseEntity<User> deleteUserById(@PathVariable Integer id) {
-        User user = service.deleteUserById(id);
+    public ResponseEntity<UserDTO> deleteUserById(@PathVariable Integer id) {
+        UserDTO user = service.deleteUserById(id);
         return ResponseEntity.ok(user);
     }
 
@@ -77,8 +79,8 @@ public class UserController {
      * @return
      */
     @PutMapping
-    public ResponseEntity<User> editUser(@RequestBody User user) {
-        User userAfterEdit = service.editUser(user);
+    public ResponseEntity<UserDTO> editUser(@RequestBody UserDTO user) {
+        UserDTO userAfterEdit = service.editUser(user);
         return ResponseEntity.ok(user);
     }
 }

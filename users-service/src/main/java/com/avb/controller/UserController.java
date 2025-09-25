@@ -1,8 +1,7 @@
 package com.avb.controller;
 
 import com.avb.model.AVBException;
-import com.avb.model.Company;
-import com.avb.model.User;
+import com.avb.model.UserDTO;
 import com.avb.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,8 +24,8 @@ public class UserController {
      * @return
      */
     @GetMapping
-    public ResponseEntity<List<User>> getAllUsers() {
-        List<User> users = service.findAllUsers();
+    public ResponseEntity<List<UserDTO>> getAllUsers() {
+        List<UserDTO> users = service.findAllUsers();
         return ResponseEntity.ok(users);
     }
 
@@ -37,8 +36,8 @@ public class UserController {
      * @return
      */
     @GetMapping("{id}")
-    public ResponseEntity<User> getUser(@PathVariable Integer id) {
-        User user = service.findById(id);
+    public ResponseEntity<UserDTO> getUser(@PathVariable Integer id) {
+        UserDTO user = service.findById(id);
         if (user == null) {
             throw new AVBException("404", "There is no user with id = " + id + "  in the database!");
         }
@@ -62,7 +61,7 @@ public class UserController {
      * @return
      */
     @PostMapping
-    public ResponseEntity<User> addUser(@RequestBody User user) {
+    public ResponseEntity<UserDTO> addUser(@RequestBody UserDTO user) {
         service.addUser(user);
         return ResponseEntity.ok(user);
     }
@@ -74,8 +73,8 @@ public class UserController {
      * @return
      */
     @DeleteMapping("{id}")
-    public ResponseEntity<User> deleteUser(@PathVariable int id) {
-        User user = service.deleteUser(id);
+    public ResponseEntity<UserDTO> deleteUser(@PathVariable int id) {
+        UserDTO user = service.deleteUser(id);
         return ResponseEntity.ok(user);
     }
 
@@ -99,7 +98,7 @@ public class UserController {
      * @return
      */
     @PutMapping
-    public ResponseEntity<User> editUser(@RequestBody User user) {
+    public ResponseEntity<UserDTO> editUser(@RequestBody UserDTO user) {
         logger.info("@PutMapping user: {}", user);
         service.edit(user);
         return ResponseEntity.ok(user);

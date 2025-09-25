@@ -1,9 +1,9 @@
 package com.avb.controller;
 
-import com.avb.model.Company;
+import com.avb.model.CompanyDTO;
 import com.avb.model.AVBException;
 import com.avb.model.CompanyWithUsersId;
-import com.avb.model.User;
+import com.avb.model.UserDTO;
 import com.avb.service.CompanyService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,9 +27,9 @@ public class CompanyController {
      * @return List<Company>
      */
     @GetMapping
-    public ResponseEntity<List<Company>> getCompanies() {
+    public ResponseEntity<List<CompanyDTO>> getCompanies() {
         logger.info("@GetMapping findAllCompanies...");
-        List<Company> companies = service.findAllCompanies();
+        List<CompanyDTO> companies = service.findAllCompanies();
         if (companies.isEmpty()) {
             throw new AVBException("404", "There are no companies in the database!");
         }
@@ -43,8 +43,8 @@ public class CompanyController {
      * @return Company
      */
     @GetMapping("{id}")
-    public ResponseEntity<Company> getCompany(@PathVariable Integer id) {
-        Company company = service.findCompanyById(id);
+    public ResponseEntity<CompanyDTO> getCompany(@PathVariable Integer id) {
+        CompanyDTO company = service.findCompanyById(id);
         if (company == null) {
             throw new AVBException("404", "There is no company with id = " + id + "  in the database!");
         }
@@ -69,8 +69,8 @@ public class CompanyController {
      * @return Company
      */
     @DeleteMapping("{id}")
-    public ResponseEntity<Company> deleteCompany(@PathVariable int id) {
-        Company company = service.deleteCompany(id);
+    public ResponseEntity<CompanyDTO> deleteCompany(@PathVariable int id) {
+        CompanyDTO company = service.deleteCompany(id);
         return ResponseEntity.ok(company);
     }
 
@@ -80,8 +80,8 @@ public class CompanyController {
      * @return Company
      */
     @PutMapping
-    public ResponseEntity<Company> editCompany(@RequestBody Company company) {
-        Company com = service.editCompany(company);
+    public ResponseEntity<CompanyDTO> editCompany(@RequestBody CompanyDTO company) {
+        CompanyDTO com = service.editCompany(company);
         return ResponseEntity.ok(com);
     }
 
@@ -98,7 +98,7 @@ public class CompanyController {
      * Добавление работника в компанию
      */
     @PostMapping("/addUser")
-    public void addUser(@RequestBody User user) {
+    public void addUser(@RequestBody UserDTO user) {
         service.addUser(user);
     }
 

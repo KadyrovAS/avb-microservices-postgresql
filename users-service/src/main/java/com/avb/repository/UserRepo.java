@@ -1,10 +1,10 @@
 package com.avb.repository;
 
-import com.avb.model.User;
+import com.avb.model.UserDTO;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface UserRepo extends JpaRepository<User, Integer>{
-        List<User> findByCompanyId(Integer companyId);
+public interface UserRepo extends JpaRepository<UserDTO, Integer>{
+        List<UserDTO> findByCompanyId(Integer companyId);
 }

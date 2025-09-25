@@ -1,20 +1,19 @@
 package com.avb.service;
 
 import com.avb.controller.CompanyController;
-import com.avb.model.Company;
+import com.avb.model.CompanyDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.Arrays;
 import java.util.List;
 
 @Service
-public class CompanyService {
+public class CompanyService{
     private final String URL_Company = "http://companies/api";
     private final String URL_USERS = "http://users/api";
 
@@ -29,11 +28,11 @@ public class CompanyService {
      * @param company
      * @return
      */
-    public Company addCompany(Company company) {
+    public CompanyDTO addCompany(CompanyDTO company) {
         return restTemplate.postForObject(
                 URL_Company,
                 company,
-                Company.class
+                CompanyDTO.class
         );
     }
 
@@ -42,11 +41,16 @@ public class CompanyService {
      *
      * @return
      */
-    public Company[] getAllCompanies() {
-        return restTemplate.getForObject(
+    public List<CompanyDTO> getAllCompanies() {
+        ResponseEntity<List<CompanyDTO>> response = restTemplate.exchange(
                 URL_Company,
-                Company[].class
+                HttpMethod.GET,
+                null,
+                new ParameterizedTypeReference<List<CompanyDTO>>(){
+                }
         );
+        logger.info("getAllCompanies: " + response.getBody());
+        return response.getBody();
     }
 
     /**
@@ -55,11 +59,13 @@ public class CompanyService {
      * @param id
      * @return
      */
-    public Company getCompanyById(Integer id) {
-        return restTemplate.getForObject(
+    public CompanyDTO getCompanyById(Integer id) {
+        CompanyDTO company = restTemplate.getForObject(
                 URL_Company + "/" + id,
-                Company.class
+                CompanyDTO.class
         );
+        logger.info("getCompanyById: id = {} {}", id, company);
+        return company;
     }
 
     /**
@@ -68,8 +74,8 @@ public class CompanyService {
      * @param id
      * @return
      */
-    public Company deleteCompanyById(Integer id) {
-        Company company = getCompanyById(id);
+    public CompanyDTO deleteCompanyById(Integer id) {
+        CompanyDTO company = getCompanyById(id);
         restTemplate.delete(URL_Company + "/" + id);
         return company;
     }
@@ -81,12 +87,12 @@ public class CompanyService {
      * @param company
      * @return Company
      */
-    public Company editCompany(Company company) {
-        ResponseEntity<Company> response = restTemplate.exchange(
+    public CompanyDTO editCompany(CompanyDTO company) {
+        ResponseEntity<CompanyDTO> response = restTemplate.exchange(
                 URL_Company,
                 HttpMethod.PUT,
                 new HttpEntity<>(company),
-                Company.class
+                CompanyDTO.class
         );
         return response.getBody();
     }

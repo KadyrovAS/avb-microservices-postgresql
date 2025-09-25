@@ -1,9 +1,9 @@
 package com.avb.repository;
 
 import com.avb.model.AVBException;
-import com.avb.model.Company;
+import com.avb.model.CompanyDTO;
 import com.avb.model.CompanyWithUsersId;
-import com.avb.model.User;
+import com.avb.model.UserDTO;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -25,10 +25,10 @@ public class AvbRepository{
     }
 
 
-    public List<Company> findAllCompanies() {
-        List<Company> companies = jdbcTemplate.query(
+    public List<CompanyDTO> findAllCompanies() {
+        List<CompanyDTO> companies = jdbcTemplate.query(
                 "SELECT * FROM COMPANIES",
-                (rs, rowNow) -> new Company(
+                (rs, rowNow) -> new CompanyDTO(
                         rs.getInt("ID"),
                         rs.getString("NAME"),
                         rs.getDouble("BUDGET")
@@ -37,11 +37,11 @@ public class AvbRepository{
         return companies;
     }
 
-    public Optional<Company> findCompanyById(Integer id) {
+    public Optional<CompanyDTO> findCompanyById(Integer id) {
         try {
             return Optional.of(jdbcTemplate.queryForObject(
                             "SELECT * FROM COMPANIES WHERE ID = ?",
-                            (rs, rowNow) -> new Company(
+                            (rs, rowNow) -> new CompanyDTO(
                                     rs.getInt("ID"),
                                     rs.getString("NAME"),
                                     rs.getDouble("BUDGET")
@@ -55,11 +55,11 @@ public class AvbRepository{
 
     }
 
-    public User findUserById(Integer id) {
+    public UserDTO findUserById(Integer id) {
         try {
             return jdbcTemplate.queryForObject(
                     "SELECT * FROM USERS WHERE ID = ?",
-                    (rs, rowNow) -> new User(
+                    (rs, rowNow) -> new UserDTO(
                             rs.getInt("ID"),
                             rs.getString("NAME"),
                             rs.getString("FAM"),

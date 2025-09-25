@@ -1,10 +1,11 @@
 package com.avb.service;
 
-import com.avb.model.Company;
-import com.avb.model.User;
+import com.avb.model.CompanyDTO;
+import com.avb.model.UserDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.Arrays;
+import java.util.List;
 
 @Service
 public class UserService {
@@ -30,12 +32,13 @@ public class UserService {
      * @param user
      * @return
      */
-    public User addUser(User user) {
+    public UserDTO addUser(UserDTO user) {
         user = restTemplate.postForObject(
                 URL_USERS,
                 user,
-                User.class
+                UserDTO.class
         );
+        logger.info("addUser: " + user);
         return user;
     }
 
@@ -44,11 +47,15 @@ public class UserService {
      *
      * @return
      */
-    public User[] getAllUsers() {
-        return restTemplate.getForObject(
+    public List<UserDTO> getAllUsers() {
+        ResponseEntity<List<UserDTO>> response = restTemplate.exchange(
                 URL_USERS,
-                User[].class
+                HttpMethod.GET,
+                null,
+                new ParameterizedTypeReference<List<UserDTO>>() {}
         );
+        logger.info("getAllUsers: " + response.getBody());
+        return response.getBody();
     }
 
 
@@ -58,10 +65,10 @@ public class UserService {
      * @param id
      * @return User
      */
-    public User getUserById(Integer id) {
+    public UserDTO getUserById(Integer id) {
         return restTemplate.getForObject(
                 URL_USERS + "/" + id,
-                User.class
+                UserDTO.class
         );
     }
 
@@ -72,8 +79,8 @@ public class UserService {
      * @param id
      * @return
      */
-    public User deleteUserById(Integer id) {
-        User user = getUserById(id);
+    public UserDTO deleteUserById(Integer id) {
+        UserDTO user = getUserById(id);
         restTemplate.delete(URL_USERS + "/" + id);
         deleteUserFromCompany(user);
         return user;
@@ -84,46 +91,17 @@ public class UserService {
      *
      * @param user
      */
-    private void deleteUserFromCompany(User user) {
-        Company company = companyService.getCompanyById(user.getCompanyId());
-        Integer[] usersId = company.getUsersId();
+    private void deleteUserFromCompany(UserDTO user) {
+        CompanyDTO company = companyService.getCompanyById(user.getCompanyId());
+        List<Integer> usersId = company.getUsersId();
         company.setUsersId(
-                Arrays.stream(usersId)
+                        usersId.stream()
                         .filter(userId -> !userId.equals((user.getId())))
-                        .toArray(Integer[]::new)
+                        .toList()
         );
+        logger.info("deleteUserFromCompany: id = " + user.getId());
         companyService.editCompany(company);
     }
-
-//    private void addUserToCompany(User user) {
-//        Integer companyId = user.getCompanyId();
-//        Company company = companyService.getCompanyById(companyId);
-//
-//        addUserToCompany(company, user);
-//    }
-
-    /**
-     * Добавляет работника в списки организации
-     * @param user
-     */
-
-//    private void addUserToCompany(Company company, User user) {
-//        for (Integer id : company.getUsersId()) {
-//            if (id == user.getId()) {
-//                return;
-//            }
-//        }
-//
-//        Integer[] usersIdOld = company.getUsersId();
-//        Integer[] usersId = new Integer[usersIdOld.length + 1];
-//        for (int i = 0; i < usersId.length - 1; i++) {
-//            usersId[i] = usersIdOld[i];
-//        }
-//        usersId[usersIdOld.length] = user.getId();
-//
-//        company.setUsersId(usersId);
-//        companyService.editCompany(company);
-//    }
 
     /**
      * Редактирует атрибуты работника в базе данных
@@ -131,12 +109,12 @@ public class UserService {
      * @param user
      * @return
      */
-    public User editUser(User user) {
-        ResponseEntity<User> response = restTemplate.exchange(
+    public UserDTO editUser(UserDTO user) {
+        ResponseEntity<UserDTO> response = restTemplate.exchange(
                 URL_USERS,
                 HttpMethod.PUT,
                 new HttpEntity<>(user),
-                User.class
+                UserDTO.class
         );
         return response.getBody();
     }

@@ -4,13 +4,14 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class User {
+public class CompanyDTO{
     private Integer id;
     private String name;
-    private String fam;
-    private String phoneNumber;
-    private Integer companyId;
+    private double budget;
+    private List<Integer> usersId;
 }
